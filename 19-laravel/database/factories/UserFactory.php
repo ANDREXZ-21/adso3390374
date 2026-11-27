@@ -24,12 +24,23 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $gender    = fake()->randomElement(['male', 'female']);
+        $firstName = $gender === 'male' ? fake()->firstNameMale() : fake()->firstNameFemale();
+        $lastName  = fake()->lastName();
+        $emailName = strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $firstName . '.' . $lastName));
+        $emailName = preg_replace('/[^a-z0-9.]/', '', $emailName);
+
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'document'          => fake()->numerify('75######'),
+            'fullname'          => $firstName . " " . $lastName,
+            'gender'            => $gender,
+            'birthdate'         => fake()->date('Y-m-d'),
+            'photo'             => 'imgs/public/images/' . $gender . '_' . fake()->numberBetween(1, 10) . '.jpg',
+            'phone'             => fake()->numerify('320#######'),
+            'email'             => $emailName . fake()->unique()->numberBetween(1, 999) . '@example.com',
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'password'          => bcrypt('123456'),
+            'remember_token'    => Str::random(10)
         ];
     }
 
